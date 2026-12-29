@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080d20">
+<meta name="description" content="Hunter System — your offline 365-day workout quest tracker.">
+<link rel="manifest" href="manifest.json">
+<title>HUNTER SYSTEM</title>
+<style>
+:root{color-scheme:dark;--bg:#080d20;--panel:#121b37;--panel2:#1a2548;--line:#34436e;--purple:#b7a5ff;--blue:#80c9ff;--text:#f4f5ff;--muted:#aeb9d7;--green:#86e5bf}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#243568 0%,var(--bg) 58%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{padding:22px 18px 12px;max-width:760px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--purple);font-size:12px;font-weight:800;letter-spacing:2px}
+.pill{border:1px solid #49638e;border-radius:30px;padding:6px 10px;color:var(--green);letter-spacing:1px}
+main{max-width:760px;margin:auto;padding:8px 16px 40px}.card{background:linear-gradient(145deg,#182448,#101832);border:1px solid var(--line);border-radius:18px;padding:17px;margin:12px 0;box-shadow:0 12px 32px #0004}
+.kicker{font-size:11px;letter-spacing:1.7px;color:var(--purple);font-weight:800}.hero{font-size:29px;font-weight:900;letter-spacing:2px;margin:4px 0 12px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#0b1430;border-radius:13px;padding:12px}.stat b{display:block;font-size:23px;margin-top:4px}.muted{color:var(--muted);font-size:13px}.progress{height:9px;border-radius:20px;background:#344064;overflow:hidden;margin-top:8px}.bar{height:100%;width:0;background:linear-gradient(90deg,#6ebcff,#c0a6ff);transition:width .2s}
+h2{font-size:16px;margin:0 0 10px;letter-spacing:.5px}h3{font-size:20px;margin:5px 0 10px}.mission{font-size:14px;line-height:1.55;color:#e5eaff}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between}.tag{font-size:10px;letter-spacing:1px;border:1px solid #5c6594;padding:5px 9px;border-radius:20px;color:var(--blue);font-weight:800}
+.quest{display:flex;gap:11px;align-items:flex-start;background:#0c1530;border:1px solid #26365f;border-radius:12px;padding:12px;margin:8px 0}
+.quest input{width:20px;height:20px;accent-color:#b7a5ff;flex:none;margin:1px 0 0}.quest label{font-size:14px;line-height:1.4;flex:1}.quest.done label{color:#a5b4ce;text-decoration:line-through}
+button{border:1px solid #536392;background:#202e57;color:white;padding:12px 14px;border-radius:12px;font-weight:750;font-size:13px;cursor:pointer}
+button:active{transform:scale(.98)}button.primary{background:linear-gradient(110deg,#5369b9,#7658ad);border:0}
+button:disabled{opacity:.35;cursor:not-allowed}.nav{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.smallbtn{padding:8px 10px;font-size:12px}.footer{text-align:center;color:#8290b8;font-size:11px;padding:18px 5px}
+select{background:#0b1430;color:white;border:1px solid #52618c;border-radius:10px;padding:9px;max-width:100%}
+#installTip{display:none;border-color:#6a5eaa}.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.calendar button{padding:8px 0;font-size:12px;border-radius:8px}.calendar button.selected{background:#8069ce;border-color:#c4b4ff}.calendar button.doneDay{border-color:#69cba8;color:#9af0c9}
+@media(min-width:600px){main{padding-left:22px;padding-right:22px}.hero{font-size:34px}}
+</style>
+</head>
+<body>
+<header><div class="top"><span>✦ SYSTEM INTERFACE</span><span class="pill">● ONLINE / OFFLINE</span></div></header>
+<main>
+<section class="card">
+ <div class="kicker">PLAYER STATUS</div><div class="hero">HUNTER</div>
+ <div class="stats">
+  <div class="stat"><span class="muted">CHALLENGE DAY</span><b id="dayStat">1 / 365</b></div>
+  <div class="stat"><span class="muted">QUESTS CLEARED</span><b id="questStat">0 / 6</b></div>
+ </div>
+ <div class="row" style="margin-top:15px"><span class="muted">PLAYER RANK</span><strong id="rank">E-RANK</strong></div>
+ <div class="row" style="margin-top:7px"><span class="muted">TOTAL XP</span><strong id="totalXp">0 XP</strong></div>
+ <div class="progress"><div class="bar" id="xpBar"></div></div>
+ <div class="muted" id="nextRank" style="margin-top:6px">Complete quests at your own pace.</div>
+</section>
+<section class="card">
+ <div class="row"><span class="kicker">DAILY QUEST</span><span class="tag" id="typeTag">STRENGTH</span></div>
+ <h3 id="missionTitle">DAY 1 · Strength Training A</h3>
+ <p class="mission" id="missionText"></p>
+ <p class="muted" id="dateText"></p>
+</section>
+<section class="card">
+ <div class="row"><h2>QUEST CHECKLIST</h2><span class="muted">20 XP each</span></div>
+ <div id="checklist"></div>
+ <div class="row" style="margin-top:12px"><button class="smallbtn" id="resetBtn">Reset today's checks</button><span class="muted" id="todayXp">0 / 120 XP</span></div>
+</section>
+<section class="card">
+ <h2>DAY NAVIGATION</h2>
+ <div class="nav"><button id="prevBtn">‹ PREVIOUS DAY</button><button class="primary" id="nextBtn">NEXT DAY ›</button></div>
+ <div class="row" style="margin-top:12px"><span class="muted">Jump to day</span><select id="daySelect" aria-label="Select challenge day"></select></div>
+</section>
+<section class="card">
+ <div class="row"><h2>365-DAY CALENDAR</h2><span class="muted">2027</span></div>
+ <div class="calendar" id="calendar"></div>
+ <p class="muted">Purple = selected day · Green outline = all daily quests checked.</p>
+</section>
+<section class="card">
+ <h2>SYSTEM GUIDE</h2>
+ <p class="mission">• Follow the seven-day rotation; Day 7 is a recovery day.<br>• Move with control and use comfortable variations.<br>• Stop if you feel pain, dizziness or unwell.<br>• Rest, hydration and sleep are part of training.<br>• Missed days do not need to be made up or doubled.</p>
+ <p class="muted">Your checklist and XP are saved on this device. After the first successful online visit, the app shell is cached for offline use.</p>
+</section>
+<section class="card" id="installTip">
+ <h2>INSTALL HUNTER SYSTEM</h2><p class="mission">Open your browser menu and choose <b>Install app</b> or <b>Add to Home screen</b>.</p>
+</section>
+<div class="footer">HUNTER SYSTEM · LOCAL SAVE ENABLED · NO ACCOUNT REQUIRED</div>
+</main>
+<script>
+const routines=[
+ {name:"Strength Training A",type:"STRENGTH",desc:"2–3 comfortable rounds: 10 squats, 8 incline push-ups, 12 glute bridges and 8 bird dogs per side."},
+ {name:"Stamina & Mobility",type:"AGILITY",desc:"15 minutes of comfortable walking or marching, followed by gentle mobility."},
+ {name:"Strength Training B",type:"STRENGTH",desc:"2–3 comfortable rounds: 8 reverse lunges per side, 10 wall push-ups, 12 calf raises and 8 dead bugs per side."},
+ {name:"Posture & Recovery",type:"RECOVERY",desc:"Gentle chest stretches, wall slides, shoulder rolls, hip mobility and an easy walk."},
+ {name:"Full Body Training",type:"FULL BODY",desc:"2 comfortable rounds: squats, incline push-ups, glute bridges, bird dogs and calf raises."},
+ {name:"Stamina & Flexibility",type:"AGILITY",desc:"15–20 minutes of comfortable cardio, followed by gentle full-body stretching."},
+ {name:"Rest Day",type:"RECOVERY",desc:"Recovery day. Rest, hydrate and enjoy optional gentle movement. No workout quest required."}
+];
+const tasks=["Warm-up — 5 minutes","Complete today's main workout","Posture / movement practice — 5 minutes","Comfortable stamina activity","Flexibility / mobility","Cool-down — 5 minutes"];
+const key="hunter-system-save-v1";
+let data={day:1,checks:{}};
+try{const saved=JSON.parse(localStorage.getItem(key)||"{}");data={...data,...saved};}catch(e){}
+function save(){localStorage.setItem(key,JSON.stringify(data));}
+function checksFor(d){return data.checks[d]||Array(6).fill(false)}
+function setChecks(d,a){data.checks[d]=a;save()}
+function total(){return Object.values(data.checks).reduce((s,a)=>s+a.filter(Boolean).length*20,0)}
+function rank(x){return x>=5000?"S-RANK":x>=3000?"A-RANK":x>=1800?"B-RANK":x>=800?"C-RANK":x>=200?"D-RANK":"E-RANK"}
+function render(){
+ const d=data.day, r=routines[(d-1)%7], c=checksFor(d), n=c.filter(Boolean).length, xp=total();
+ document.getElementById("dayStat").textContent=d+" / 365";
+ document.getElementById("questStat").textContent=n+" / 6";
+ document.getElementById("rank").textContent=rank(xp);
+ document.getElementById("totalXp").textContent=xp+" XP";
+ const thresholds=[200,800,1800,3000,5000], next=thresholds.find(x=>xp<x)||5000;
+ const prev=thresholds.filter(x=>x<=xp).pop()||0;
+ document.getElementById("xpBar").style.width=Math.min(100,((xp-prev)/(next-prev||1))*100)+"%";
+ document.getElementById("nextRank").textContent=xp>=5000?"Top rank reached.":(next-xp)+" XP to next rank";
+ document.getElementById("typeTag").textContent=r.type;
+ document.getElementById("missionTitle").textContent="DAY "+d+" · "+r.name;
+ document.getElementById("missionText").textContent=r.desc;
+ const dt=new Date(2027,0,d);
+ document.getElementById("dateText").textContent=dt.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"});
+ document.getElementById("todayXp").textContent=(n*20)+" / 120 XP";
+ const list=document.getElementById("checklist");list.innerHTML="";
+ tasks.forEach((t,i)=>{const div=document.createElement("div");div.className="quest"+(c[i]?" done":"");
+ const cb=document.createElement("input");cb.type="checkbox";cb.checked=c[i];cb.id="q"+i;
+ cb.addEventListener("change",()=>{const a=checksFor(d);a[i]=cb.checked;setChecks(d,a);render();});
+ const label=document.createElement("label");label.htmlFor=cb.id;label.textContent=t;div.append(cb,label);list.append(div);});
+ document.getElementById("prevBtn").disabled=d===1;document.getElementById("nextBtn").disabled=d===365;
+ const sel=document.getElementById("daySelect");if(!sel.options.length){for(let i=1;i<=365;i++){let o=document.createElement("option");o.value=i;o.textContent="Day "+i;sel.append(o);}}
+ sel.value=d;
+ const cal=document.getElementById("calendar");cal.innerHTML="";
+ for(let i=1;i<=365;i++){const b=document.createElement("button");b.textContent=i;b.className=(i===d?"selected ":"")+(checksFor(i).every(Boolean)?"doneDay":"");b.setAttribute("aria-label","Day "+i);b.addEventListener("click",()=>{data.day=i;save();render();window.scrollTo({top:0,behavior:"smooth"});});cal.append(b);}
+}
+document.getElementById("prevBtn").onclick=()=>{data.day=Math.max(1,data.day-1);save();render()};
+document.getElementById("nextBtn").onclick=()=>{data.day=Math.min(365,data.day+1);save();render()};
+document.getElementById("daySelect").onchange=e=>{data.day=Number(e.target.value);save();render()};
+document.getElementById("resetBtn").onclick=()=>{if(confirm("Reset the six checks for this day?")){setChecks(data.day,Array(6).fill(false));render();}};
+if("serviceWorker" in navigator && location.protocol!=="file:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
+if(!window.matchMedia("(display-mode: standalone)").matches)document.getElementById("installTip").style.display="block";
+render();
+</script>
+</body></html>
